@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TransTrack — Navigasi Pintar, Perjalanan Lancar</title>
+  <meta name="description" content="Platform pelacakan bus real-time, perencana rute, dan jadwal halte Bandung terintegrasi untuk Penumpang, Supir, dan Admin Armada." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="./animasi.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./start.css" />
+  <link rel="stylesheet" href="./login.css" />
+  <link rel="stylesheet" href="./daftar.css" />
+  <link rel="icon" type="image/png" href="./kotak/TTK.png" />
+</head>
+<body class="page-ready">
+  <!-- Split-Screen Auth / Start Screen (Matches reference screenshot) -->
+  <div id="auth-root" class="auth-root"></div>
+
+  <div id="app" class="app-shell hidden">
+    <!-- Top Navigation Bar (Strict per-role nav — no cross-role leakage) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="brand-btn" data-action="go-role-home" aria-label="TransTrack Beranda">
+          <span class="brand-logo" aria-hidden="true">
+            <img src="kotak/TTK.png" alt="TransTrack Logo" width="32" height="40" />
+          </span>
+          <span class="brand-text">
+            <span class="brand-title-row">
+              <span class="brand-name">TransTrack</span>
+              <span id="header-role-badge" class="header-role-badge hidden">SUPIR</span>
+            </span>
+            <span class="brand-location"><i data-lucide="map-pin"></i> Cibiru, Bandung</span>
+          </span>
+        </button>
+
+        <nav id="primary-nav" class="primary-nav" aria-label="Navigasi Utama"></nav>
+      </div>
+
+      <div class="topbar-right">
+        <button class="icon-btn" data-action="open-about" title="Tentang TransTrack">
+          <i data-lucide="info"></i>
+        </button>
+
+        <button id="user-menu-btn" class="user-chip" data-action="go-role-profile" title="Profil Akun">
+          <span class="avatar-circle" id="header-avatar">PN</span>
+          <span class="user-chip-info">
+            <span class="user-chip-name" id="header-user-name">Putri Nurfatimah</span>
+            <span class="user-chip-role" id="header-user-role">Penumpang</span>
+          </span>
+        </button>
+
+        <button class="btn btn-outline btn-sm logout-btn" data-action="logout" title="Keluar Akun">
+          <i data-lucide="log-out"></i><span>Keluar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace (Split-View for Passenger, Full Canvas for Driver/Admin Dashboards) -->
+    <main id="workspace" class="workspace">
+      <aside id="side-panel" class="side-panel" aria-label="Panel Navigasi TransTrack"></aside>
+
+      <section id="map-section" class="map-section" aria-label="Peta Pelacakan Real-Time Bandung">
+        <div id="transit-map" class="transit-map"></div>
+
+        <!-- Floating Map Controls (Moovit-style) -->
+        <div class="map-floating-top">
+          <div class="map-search-quick">
+            <i data-lucide="search"></i>
+            <input type="text" id="map-quick-search" placeholder="Cari koridor, halte, atau tujuan di Bandung..." autocomplete="off" />
+            <div id="map-quick-results" class="quick-search-dropdown hidden"></div>
+          </div>
+
+          <div class="map-filter-chips" id="map-corridor-chips"></div>
+        </div>
+
+        <!-- Floating Map Action Buttons -->
+        <div class="map-floating-right">
+          <button class="map-fab" data-action="map-center-user" title="Pusatkan ke Lokasi Anda (Cibiru)">
+            <i data-lucide="crosshair"></i>
+          </button>
+          <button class="map-fab" data-action="map-fit-all" title="Lihat Semua Koridor Bandung">
+            <i data-lucide="maximize-2"></i>
+          </button>
+          <button class="map-fab active" id="toggle-live-buses-btn" data-action="toggle-live-buses" title="Tampilkan / Sembunyikan Armada Live">
+            <i data-lucide="bus"></i>
+          </button>
+        </div>
+
+        <!-- Floating Live Telemetry Legend -->
+        <div class="map-legend">
+          <div class="legend-item"><span class="dot live"></span> Armada Live (<span id="live-bus-count">7</span> aktif)</div>
+          <div class="legend-item"><span class="dot halte"></span> Halte</div>
+          <div class="legend-item"><span class="dot user"></span> Lokasi Anda</div>
+        </div>
+      </section>
+
+      <!-- Full-width Dashboard Container for Admin / Driver / Full Views -->
+      <section id="dashboard-section" class="dashboard-section hidden"></section>
+    </main>
+
+    <!-- Mobile Bottom Navigation (mirrors TransTrack Figma mobile bar on small screens) -->
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Navigasi Mobile"></nav>
+  </div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="./animasi.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+ 
