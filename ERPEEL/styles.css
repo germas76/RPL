@@ -2413,3 +2413,55 @@ button {
     left 0.32s cubic-bezier(0.34, 1.36, 0.64, 1),
     box-shadow 0.25s ease !important;
 }
+
+.tt-security-modal {
+  max-width: 540px;
+  width: 100%;
+  border-radius: 20px;
+}
+
+.tt-security-lead {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #334155;
+  margin-bottom: 16px;
+}
+
+.tt-security-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  border: 1px solid #dbe6f2;
+  background: #f4f8fc;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.tt-security-item:not(.tt-security-item--static):hover {
+  background: #eaf2fb;
+  border-color: #93c5fd;
+}
+
+.tt-security-item--static {
+  cursor: default;
+  margin-bottom: 0;
+}
+
+.tt-security-item-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.tt-security-item-desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #475569;
+}

@@ -613,8 +613,11 @@ function renderProfileTab() {
             <div style="font-size:11px;color:#5B6776">Kelola kata sandi dan izin lokasi</div>
           </div>
         </div>
-        <button class="toggle-switch ${p.locationEnabled ? 'on' : ''}" data-action="toggle-passenger-loc" aria-label="Toggle Lokasi"></button>
-      </div>
+        <button type="button" class="settings-row-btn" data-action="open-security-modal">
+          <div class="settings-row-left">
+          <i data-lucide="chevron-right" class="settings-chevron"></i>
+        </button>
+      </div> 
 
       <div class="section-label"><span>Perjalanan & notifikasi</span></div>
       <div style="border:1px solid #E9EDF2;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:12px;background:#FFFFFF">

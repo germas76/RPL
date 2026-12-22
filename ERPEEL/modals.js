@@ -192,3 +192,109 @@ export function openAddRouteModal() {
     </form>
   `);
 }
+
+export function openSecurityModal() {
+  const modalRoot = document.getElementById('modal-root');
+  if (!modalRoot) return;
+
+  const locOn = Boolean(state.passengerProfile?.locationEnabled);
+
+  modalRoot.classList.remove('hidden');
+  modalRoot.innerHTML = `
+    <div class="modal-card tt-security-modal" role="dialog" aria-modal="true" aria-labelledby="sec-modal-title">
+      <div class="modal-header">
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="Kembali">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <h3 id="sec-modal-title" class="modal-title">Keamanan &amp; privasi</h3>
+        <span style="width:32px"></span>
+      </div>
+
+      <div class="modal-body">
+        <p class="tt-security-lead">
+          Data diri dan lokasi Anda digunakan untuk proses autentikasi akun, pengelolaan sesi, serta penyediaan layanan informasi transportasi.
+        </p>
+
+        <button type="button" class="tt-security-item" data-action="open-change-password">
+          <div class="tt-security-text">
+            <div class="tt-security-item-title">Kelola kata sandi</div>
+            <div class="tt-security-item-desc">Perbarui kata sandi secara berkala untuk menjaga keamanan akun Anda</div>
+          </div>
+          <i data-lucide="chevron-right"></i>
+        </button>
+
+        <div class="tt-security-item tt-security-item--static">
+          <div class="tt-security-text">
+            <div class="tt-security-item-title">Izin akses lokasi</div>
+            <div class="tt-security-item-desc">Diperlukan untuk melacak posisi Anda dan menampilkan rute serta armada real-time</div>
+          </div>
+          <button
+            type="button"
+            class="toggle-switch ${locOn ? 'on' : ''}"
+            data-action="modal-toggle-location"
+            aria-label="Izin akses lokasi"
+          ></button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (window.lucide) window.lucide.createIcons();
+}
+
+export function openChangePasswordModal() {
+  const modalRoot = document.getElementById('modal-root');
+  if (!modalRoot) return;
+
+  modalRoot.classList.remove('hidden');
+  modalRoot.innerHTML = `
+    <div class="modal-card tt-security-modal" role="dialog" aria-modal="true" aria-labelledby="pw-modal-title">
+      <div class="modal-header">
+        <button type="button" class="icon-btn" data-action="open-security-modal" aria-label="Kembali ke Keamanan & privasi">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <h3 id="pw-modal-title" class="modal-title">Edit Kata Sandi</h3>
+        <span style="width:32px"></span>
+      </div>
+
+      <form id="change-password-form" class="modal-body" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="current-pw">Kata Sandi Saat Ini</label>
+          <div class="input-box has-toggle">
+            <input id="current-pw" class="form-input" type="password" placeholder="Masukkan kata sandi saat ini" required />
+            <button type="button" class="toggle-pw-btn" data-action="toggle-password" data-target="current-pw" aria-label="Tampilkan sandi">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="new-password">Kata Sandi Baru</label>
+          <div class="input-box has-toggle">
+            <input id="new-password" class="form-input" type="password" placeholder="Minimal 6 karakter" required />
+            <button type="button" class="toggle-pw-btn" data-action="toggle-password" data-target="new-password" aria-label="Tampilkan sandi">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm-password">Konfirmasi Kata Sandi Baru</label>
+          <div class="input-box has-toggle">
+            <input id="confirm-password" class="form-input" type="password" placeholder="Ulangi kata sandi baru" required />
+            <button type="button" class="toggle-pw-btn" data-action="toggle-password" data-target="confirm-password" aria-label="Tampilkan sandi">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-actions" style="display:flex;gap:10px;margin-top:16px">
+          <button type="button" class="btn btn-outline" data-action="open-security-modal">Batal</button>
+          <button type="submit" class="btn btn-navy">Simpan Sandi</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  if (window.lucide) window.lucide.createIcons();
+}

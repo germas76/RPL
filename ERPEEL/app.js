@@ -22,6 +22,8 @@ import {
   openAddRouteModal,
   closeModal,
   showToast,
+  openSecurityModal, 
+  openChangePasswordModal,
 } from './modals.js';
 
 // Strict per-role navigation matching TransTrack.fig exactly
@@ -345,6 +347,20 @@ document.addEventListener('click', (e) => {
       state.selectedFleetId = null;
       notify();
       break;
+    case 'open-security-modal':
+      openSecurityModal();
+      break;
+    case 'open-change-password':
+      openChangePasswordModal();
+      break;
+    case 'modal-toggle-location': {
+      const nextVal = !state.passengerProfile.locationEnabled;
+      state.passengerProfile.locationEnabled = nextVal;
+      target.classList.toggle('on', nextVal);
+      saveStateToStorage(state);
+      showToast(nextVal ? 'Izin akses lokasi diaktifkan' : 'Izin akses lokasi dimatikan');
+      break;
+    }
 
     // Bookmarks
     case 'toggle-save-route': {
@@ -1004,8 +1020,29 @@ document.addEventListener('submit', (e) => {
       showToast(`Halte "${name}" ditambahkan ke ${c.code}`, 'success');
       notify();
     }
-  }
-});
+  } else if (id === 'change-password-form') {
+    const currentPw = document.getElementById('current-pw')?.value || '';
+    const newPw = document.getElementById('new-password')?.value || '';
+    const confirmPw = document.getElementById('confirm-password')?.value || '';
+
+    if (!currentPw) {
+      popupWarn('Data Belum Lengkap', 'Masukkan kata sandi saat ini.', document.getElementById('current-pw'));
+      return;
+    }
+    if (newPw.length < 6) {
+      popupWarn('Sandi Terlalu Pendek', 'Kata sandi baru minimal 6 karakter.', document.getElementById('new-password'));
+      return;
+    }
+    if (newPw !== confirmPw) {
+      popupWarn('Sandi Tidak Sama', 'Konfirmasi kata sandi baru tidak cocok.', document.getElementById('confirm-password'));
+      return;
+    }
+
+    state.passengerProfile.passwordUpdatedAt = new Date().toISOString();
+    saveStateToStorage(state);
+    openSecurityModal();
+    popupSuccess('Kata Sandi Diperbarui', 'Kata sandi akun Anda berhasil diperbarui.');
+}});
 
 // Live bus movement simulation + Driver trip timer
 setInterval(() => {
